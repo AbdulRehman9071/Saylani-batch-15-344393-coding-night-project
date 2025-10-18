@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PitchCraft - AI Startup Partner</title>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">
+                    <i class="fas fa-rocket"></i>
+                    <span>PitchCraft</span>
+                </div>
+                <div class="nav-links">
+                    <a href="#features">Features</a>
+                    <a href="#how-it-works">How It Works</a>
+                    <a href="#testimonials">Testimonials</a>
+                </div>
+                <div class="auth-buttons">
+                    <button class="btn btn-outline" id="loginBtn">Login</button>
+                    <button class="btn btn-primary" id="registerBtn">Sign Up</button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h1>Your AI Startup Partner</h1>
+            <p>Generate professional startup pitches, names, taglines, and more in seconds with AI assistance.</p>
+            <div class="hero-buttons">
+                <button class="btn btn-light" id="getStartedBtn">Get Started</button>
+                <button class="btn btn-outline" style="background: rgba(255,255,255,0.1); color: white; border-color: white;">Learn More</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="container">
+        <h2 class="section-title">What PitchCraft Can Do For You</h2>
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-lightbulb"></i>
+                </div>
+                <h3>Generate Startup Names</h3>
+                <p>Get creative and catchy names for your startup based on your idea and industry.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-tag"></i>
+                </div>
+                <h3>Create Taglines</h3>
+                <p>Memorable taglines that capture the essence of your business in just a few words.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-bullhorn"></i>
+                </div>
+                <h3>Craft Elevator Pitches</h3>
+                <p>Perfect your 30-second pitch to impress investors and customers alike.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h3>Define Target Audience</h3>
+                <p>Identify and understand your ideal customers with detailed personas.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-palette"></i>
+                </div>
+                <h3>Design Suggestions</h3>
+                <p>Get color palette and logo concept ideas to establish your brand identity.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-globe"></i>
+                </div>
+                <h3>Landing Page Content</h3>
+                <p>Generate compelling copy for your website's hero section and key messages.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Login to PitchCraft</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="alert alert-error" id="loginError"></div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmail">Email</label>
+                    <input type="email" class="form-control" id="loginEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" class="form-control" id="loginPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+            </form>
+            <div class="form-footer">
+                <p>Don't have an account? <a href="#" id="showRegister">Sign up</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="modal" id="registerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create an Account</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="alert alert-error" id="registerError"></div>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="registerName">Full Name</label>
+                    <input type="text" class="form-control" id="registerName" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerEmail">Email</label>
+                    <input type="email" class="form-control" id="registerEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">Password</label>
+                    <input type="password" class="form-control" id="registerPassword" required minlength="6">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
+            </form>
+            <div class="form-footer">
+                <p>Already have an account? <a href="#" id="showLogin">Login</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard (Initially Hidden) -->
+    <section class="dashboard container" id="dashboard" style="display: none;">
+        <div class="dashboard-header">
+            <h2>Welcome to Your PitchCraft Dashboard</h2>
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">U</div>
+                <div>
+                    <div id="userName">User</div>
+                    <button class="btn btn-outline" id="logoutBtn" style="padding: 5px 10px; font-size: 0.9rem;">Logout</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="pitch-form">
+            <h3>Create a New Pitch</h3>
+            <div class="alert alert-success" id="pitchSuccess">Pitch generated successfully!</div>
+            <div class="alert alert-error" id="pitchError"></div>
+            
+            <form id="pitchForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="startupName">Startup Name (Optional)</label>
+                        <input type="text" class="form-control" id="startupName" placeholder="Enter your startup name if you have one">
+                    </div>
+                    <div class="form-group">
+                        <label for="industry">Industry</label>
+                        <select class="form-control" id="industry" required>
+                            <option value="">Select Industry</option>
+                            <option value="technology">Technology</option>
+                            <option value="healthcare">Healthcare</option>
+                            <option value="education">Education</option>
+                            <option value="finance">Finance</option>
+                            <option value="ecommerce">E-commerce</option>
+                            <option value="food">Food & Beverage</option>
+                            <option value="entertainment">Entertainment</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="ideaDescription">Describe Your Startup Idea</label>
+                    <textarea class="form-control" id="ideaDescription" placeholder="Explain your startup idea in detail. What problem does it solve? Who is it for?" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Select Tone</label>
+                    <div class="tone-selector">
+                        <div class="tone-option active" data-tone="professional">Professional</div>
+                        <div class="tone-option" data-tone="casual">Casual</div>
+                        <div class="tone-option" data-tone="creative">Creative</div>
+                        <div class="tone-option" data-tone="persuasive">Persuasive</div>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Generate Pitch</button>
+            </form>
+            
+            <div class="spinner" id="generatingSpinner">
+                <i class="fas fa-spinner"></i>
+                <p>Generating your pitch with AI...</p>
+            </div>
+        </div>
+
+        <div class="pitch-results" id="pitchResults">
+            <h3>Your Generated Pitch</h3>
+            <div class="result-item">
+                <div class="result-label">Startup Name</div>
+                <div class="result-content" id="resultName">MentorMate</div>
+            </div>
+            <div class="result-item">
+                <div class="result-label">Tagline</div>
+                <div class="result-content" id="resultTagline">"Guidance Meets Growth."</div>
+            </div>
+            <div class="result-item">
+                <div class="result-label">Elevator Pitch</div>
+                <div class="result-content" id="resultPitch">A platform connecting learners with industry mentors for personalized guidance and accelerated growth.</div>
+            </div>
+            <div class="result-item">
+                <div class="result-label">Target Audience</div>
+                <div class="result-content" id="resultAudience">Students and professionals aged 18-35 seeking career guidance, skill development, and mentorship opportunities.</div>
+            </div>
+            <div class="result-item">
+                <div class="result-label">Problem & Solution</div>
+                <div class="result-content" id="resultProblemSolution">Problem: Many learners struggle to find relevant, personalized guidance for career growth. Solution: MentorMate connects them directly with experienced industry professionals for tailored mentorship.</div>
+            </div>
+            <div class="action-buttons">
+                <button class="btn btn-primary" id="savePitchBtn">Save This Pitch</button>
+                <button class="btn btn-outline" id="regenerateBtn">Regenerate</button>
+                <button class="btn btn-outline" id="exportBtn">Export as PDF</button>
+            </div>
+        </div>
+
+        <div class="saved-pitches">
+            <h3>Your Saved Pitches</h3>
+            <div id="savedPitchesList">
+                <!-- Saved pitches will be displayed here -->
+                <div class="pitch-card">
+                    <div class="pitch-card-header">
+                        <div class="pitch-name">EduConnect</div>
+                        <div class="pitch-date">June 15, 2023</div>
+                    </div>
+                    <div class="pitch-tagline">"Bridging the Education Gap"</div>
+                    <p>A platform that connects students in remote areas with qualified teachers through virtual classrooms.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>PitchCraft</h3>
+                    <p>Your AI-powered startup partner that helps you create compelling pitches, names, and branding in minutes.</p>
+                </div>
+                <div class="footer-column">
+                    <h3>Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#how-it-works">How It Works</a></li>
+                        <li><a href="#pricing">Pricing</a></li>
+                        <li><a href="#blog">Blog</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Support</h3>
+                    <ul class="footer-links">
+                        <li><a href="#help">Help Center</a></li>
+                        <li><a href="#contact">Contact Us</a></li>
+                        <li><a href="#privacy">Privacy Policy</a></li>
+                        <li><a href="#terms">Terms of Service</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Connect With Us</h3>
+                    <ul class="footer-links">
+                        <li><a href="#twitter"><i class="fab fa-twitter"></i> Twitter</a></li>
+                        <li><a href="#linkedin"><i class="fab fa-linkedin"></i> LinkedIn</a></li>
+                        <li><a href="#github"><i class="fab fa-github"></i> GitHub</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2023 PitchCraft. All rights reserved. | AI-generated content is for idea generation only — not final business or legal advice.</p>
+            </div>
+        </div>
+    </footer>
+    <script src="script.js"></script>
+</body>
+</html>
